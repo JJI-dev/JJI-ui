@@ -397,4 +397,21 @@ declare function RevealScope({ children, as, selector, extraSelector, stagger, .
     ref: react.RefObject<HTMLElement>;
 }, HTMLElement>;
 
-export { CategoryGrid, type CategoryGridProps, GridTile, type GridTileProps, PostDetail, type PostDetailLabels, type PostDetailProps, type PostSummary, RevealScope, type RevealScopeProps, type TileMeta, type WorkFeed, type WorkFeedItem, formatDate };
+type SiteKey = 'JJI' | 'NE' | 'MO' | 'CAREER' | 'SPACE';
+interface SiteFooterProps {
+    /** 현재 사이트 — Pages 목록에서 활성화, 같은 사이트 링크는 현재 탭으로 이동 */
+    current: SiteKey;
+    /** 큰 타이틀 (예: 'JJI-NE', 'JO-YEJIN') */
+    title: string;
+    /** 하단 왼쪽 첫 줄 (예: 'Canvas Studio') */
+    label: string;
+    /** 하단 왼쪽 이메일 */
+    email: string;
+}
+declare function SiteFooter({ current, title, label, email }: SiteFooterProps): react.JSX.Element;
+
+declare function TopButton({ threshold }: {
+    threshold?: number;
+}): react.JSX.Element;
+
+export { CategoryGrid, type CategoryGridProps, GridTile, type GridTileProps, PostDetail, type PostDetailLabels, type PostDetailProps, type PostSummary, RevealScope, type RevealScopeProps, SiteFooter, type SiteFooterProps, type SiteKey, type TileMeta, TopButton, type WorkFeed, type WorkFeedItem, formatDate };

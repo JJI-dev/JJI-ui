@@ -440,10 +440,228 @@ function RevealScope({
   }, [selector, extraSelector, stagger]);
   return createElement(as, { ref, ...rest }, children);
 }
+
+// src/SiteFooter.tsx
+import { Fragment as Fragment2, useEffect as useEffect4, useRef as useRef4, useState as useState3 } from "react";
+import Link3 from "next/link";
+import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+var SITE_URL = {
+  JJI: "https://jji.kr",
+  NE: "https://ne.jji.kr",
+  MO: "https://mo.jji.kr",
+  CAREER: "https://career.jji.kr",
+  SPACE: "https://space.jji.kr"
+};
+var PAGES = ["JJI", "NE", "MO", "CAREER", "SPACE"];
+var JJI_LINKS = [
+  { label: "ABOUT", site: "JJI", path: "/about" },
+  { label: "WORKROOM", site: "JJI", path: "/workroom" },
+  { label: "BLOG", site: "JJI", path: "/blog" },
+  { label: "CONTACT", site: "JJI", path: "/contact" }
+];
+var NE_LINKS = [
+  { label: "About", site: "NE", path: "/about" },
+  { label: "Work", site: "NE", path: "/work" },
+  { label: "Rkgk", site: "NE", path: "/rkgk" },
+  { label: "Blog", site: "NE", path: "/blog" },
+  { label: "Contact", site: "NE", path: "/contact" }
+];
+var MO_LINKS = [
+  { label: "About", site: "MO", path: "/about" },
+  { label: "Work", site: "MO", path: "/work" },
+  { label: "Blog", site: "MO", path: "/blog" },
+  { label: "Contact", site: "MO", path: "/contact" }
+];
+var EXTRA_LINKS = [
+  { label: "PROJECT REQUEST", href: "https://req.jji.kr" },
+  { label: "CAREER", href: "https://career.jji.kr" },
+  { label: "SPACE", href: "https://space.jji.kr" }
+];
+var Arrow = () => /* @__PURE__ */ jsx3("span", { "aria-hidden": true, className: "jji-sf-arrow", children: /* @__PURE__ */ jsx3("svg", { viewBox: "0 0 24 24", fill: "none", width: "100%", height: "100%", children: /* @__PURE__ */ jsx3("path", { d: "M7 17L17 7M17 7H7M17 7V17", stroke: "currentColor", strokeWidth: "2" }) }) });
+function SiteLink({ item, current, className }) {
+  if (item.site === current) {
+    return /* @__PURE__ */ jsx3(Link3, { href: item.path, className, children: item.label });
+  }
+  return /* @__PURE__ */ jsx3("a", { href: SITE_URL[item.site] + item.path, target: "_blank", rel: "noopener noreferrer", className, children: item.label });
+}
+function Group({ label, labelHref, desc, items, align, current }) {
+  return /* @__PURE__ */ jsxs3("div", { className: `jji-sf-group ${align === "right" ? "is-right" : ""}`, children: [
+    labelHref ? /* @__PURE__ */ jsxs3("a", { href: labelHref, target: "_blank", rel: "noopener noreferrer", className: "jji-sf-label", children: [
+      label,
+      /* @__PURE__ */ jsx3(Arrow, {})
+    ] }) : /* @__PURE__ */ jsx3("span", { className: "jji-sf-label", children: label }),
+    desc && /* @__PURE__ */ jsx3("p", { className: "jji-sf-desc", children: desc }),
+    /* @__PURE__ */ jsx3("div", { className: "jji-sf-items", children: items.map((it) => /* @__PURE__ */ jsx3(SiteLink, { item: it, current, className: "jji-sf-big" }, it.label)) })
+  ] });
+}
+function KoreanTime() {
+  const [t, setT] = useState3("00 : 00 : 00");
+  useEffect4(() => {
+    const update = () => setT(
+      new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(/* @__PURE__ */ new Date()).replace(/:/g, " : ")
+    );
+    update();
+    const id = setInterval(update, 1e3);
+    return () => clearInterval(id);
+  }, []);
+  return /* @__PURE__ */ jsx3("span", { className: "jji-sf-time", children: t });
+}
+function BigTitle({ text }) {
+  const chars = text.split("");
+  const vw = Math.min(17, 17 * 7 / Math.max(chars.length, 1));
+  return /* @__PURE__ */ jsx3("div", { className: "jji-sf-title", "aria-label": text, style: { fontSize: `clamp(44px, min(${vw.toFixed(2)}vw, 24vh), 360px)` }, children: chars.map((ch, i) => /* @__PURE__ */ jsx3("span", { "aria-hidden": true, children: ch }, i)) });
+}
+var Muted = ({ children }) => /* @__PURE__ */ jsx3("span", { className: "jji-sf-muted", children });
+function useRevealHeight(ref) {
+  const [height, setHeight] = useState3(null);
+  const [broken, setBroken] = useState3(false);
+  useEffect4(() => {
+    const el = ref.current;
+    if (!el || broken) return;
+    const check = () => {
+      const h = el.offsetHeight;
+      setHeight(h <= window.innerHeight ? h : null);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    window.addEventListener("resize", check);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, [ref, broken]);
+  useEffect4(() => {
+    const el = ref.current;
+    if (!el || height === null || broken) return;
+    const id = requestAnimationFrame(() => {
+      if (Math.abs(el.getBoundingClientRect().bottom - window.innerHeight) > 2) setBroken(true);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [ref, height, broken]);
+  return broken ? null : height;
+}
+function useTopGap(ref, enabled) {
+  const [gap, setGap] = useState3(0);
+  useEffect4(() => {
+    const el = ref.current;
+    if (!el || !enabled) {
+      setGap(0);
+      return;
+    }
+    const check = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      setGap(Math.max(0, Math.ceil(window.innerHeight - top)));
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(document.body);
+    if (el.parentElement) ro.observe(el.parentElement);
+    window.addEventListener("resize", check);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, [ref, enabled]);
+  return enabled ? gap : 0;
+}
+function SiteFooter({ current, title, label, email }) {
+  const ref = useRef4(null);
+  const revealHeight = useRevealHeight(ref);
+  const fixed = revealHeight !== null;
+  const wrapRef = useRef4(null);
+  const gap = useTopGap(wrapRef, fixed);
+  return /* @__PURE__ */ jsx3(
+    "div",
+    {
+      ref: wrapRef,
+      className: "jji-sf-reveal",
+      style: fixed ? {
+        boxSizing: "content-box",
+        // 사이트의 border-box 리셋과 무관하게 height = 푸터 높이
+        height: revealHeight,
+        paddingTop: gap,
+        // 짧은 페이지용 빈 공간 (useTopGap)
+        clipPath: `inset(${gap}px 0 0 0)`
+        // 빈 공간에는 푸터가 비치지 않게
+      } : void 0,
+      children: /* @__PURE__ */ jsxs3("footer", { ref, className: `jji-sf ${fixed ? "is-fixed" : ""}`, children: [
+        /* @__PURE__ */ jsxs3("div", { className: "jji-sf-nav", children: [
+          /* @__PURE__ */ jsxs3("div", { className: "jji-sf-half", children: [
+            /* @__PURE__ */ jsx3("div", { className: "jji-sf-jji", children: /* @__PURE__ */ jsx3(Group, { label: "JJI", items: JJI_LINKS, align: "left", current }) }),
+            /* @__PURE__ */ jsx3(Group, { label: "NE: Canvas Studio", labelHref: SITE_URL.NE, desc: "3D Illustration Graphics Video Design", items: NE_LINKS, align: "right", current })
+          ] }),
+          /* @__PURE__ */ jsxs3("div", { className: "jji-sf-half is-second", children: [
+            /* @__PURE__ */ jsx3(Group, { label: "MO: Product Studio", labelHref: SITE_URL.MO, desc: "Branding UIUX Design Development", items: MO_LINKS, align: "left", current }),
+            /* @__PURE__ */ jsx3("div", { className: "jji-sf-extra", children: EXTRA_LINKS.map((l) => /* @__PURE__ */ jsxs3("a", { href: l.href, target: "_blank", rel: "noopener noreferrer", className: "jji-sf-extra-link", children: [
+              l.label,
+              /* @__PURE__ */ jsx3(Arrow, {})
+            ] }, l.label)) })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx3("div", { className: "jji-sf-spacer" }),
+        /* @__PURE__ */ jsx3("div", { className: "jji-sf-line-wrap", children: /* @__PURE__ */ jsx3("div", { className: "jji-sf-line" }) }),
+        /* @__PURE__ */ jsxs3("div", { className: "jji-sf-body", children: [
+          /* @__PURE__ */ jsxs3("div", { className: "jji-sf-row", children: [
+            /* @__PURE__ */ jsxs3("p", { children: [
+              "Korea:",
+              /* @__PURE__ */ jsx3("span", { style: { marginLeft: "0.6em" }, children: /* @__PURE__ */ jsx3(KoreanTime, {}) })
+            ] }),
+            /* @__PURE__ */ jsxs3("p", { children: [
+              "Pages:",
+              " ",
+              PAGES.map((p, i) => /* @__PURE__ */ jsxs3(Fragment2, { children: [
+                p === current ? /* @__PURE__ */ jsx3("a", { href: "/", "aria-current": "page", className: "jji-sf-ul", children: p }) : /* @__PURE__ */ jsx3("a", { href: SITE_URL[p], target: "_blank", rel: "noopener noreferrer", className: "jji-sf-muted jji-sf-hover", children: p }),
+                i < PAGES.length - 1 && /* @__PURE__ */ jsx3(Muted, { children: ", " })
+              ] }, p))
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx3("div", { className: "jji-sf-title-wrap", children: /* @__PURE__ */ jsx3(BigTitle, { text: title }) }),
+          /* @__PURE__ */ jsxs3("div", { className: "jji-sf-bottom", children: [
+            /* @__PURE__ */ jsxs3("div", { children: [
+              /* @__PURE__ */ jsx3("p", { children: label }),
+              /* @__PURE__ */ jsx3("a", { href: `mailto:${email}`, className: "jji-sf-ul jji-sf-hover", children: email })
+            ] }),
+            /* @__PURE__ */ jsx3("div", { className: "jji-sf-center" }),
+            /* @__PURE__ */ jsxs3("div", { className: "jji-sf-right", children: [
+              /* @__PURE__ */ jsx3("p", { children: "(2026-Now)" }),
+              /* @__PURE__ */ jsx3("p", { children: "\xA9 2026 JJI. All Rights Reserved." })
+            ] })
+          ] })
+        ] })
+      ] })
+    }
+  );
+}
+
+// src/TopButton.tsx
+import { useEffect as useEffect5, useState as useState4 } from "react";
+import { jsx as jsx4 } from "react/jsx-runtime";
+function TopButton({ threshold = 300 }) {
+  const [show, setShow] = useState4(false);
+  useEffect5(() => {
+    const onScroll = () => setShow(window.scrollY > threshold);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [threshold]);
+  return /* @__PURE__ */ jsx4(
+    "button",
+    {
+      type: "button",
+      "aria-label": "\uB9E8 \uC704\uB85C",
+      onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }),
+      className: `jji-top top-btn ${show ? "is-show" : ""}`,
+      children: "Top"
+    }
+  );
+}
 export {
   CategoryGrid,
   GridTile,
   PostDetail,
   RevealScope,
+  SiteFooter,
+  TopButton,
   formatDate
 };
