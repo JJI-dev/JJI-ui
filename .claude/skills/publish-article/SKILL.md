@@ -56,6 +56,7 @@ status: published             # draft면 올리지 않는다
 | 따옴표 | 큰따옴표 | 작은따옴표 | 작은따옴표 |
 
 공통 필드: `title`, `category`, `color: '#RRGGBB'`, `textColor: '#FFFFFF'`(어두운 배경일 때 흰 글자).
+썸네일이 없으면 목록 카드는 `color`(상세 커버 색)로 채워진다 — 썸네일을 못 만들 때도 `color`는 꼭 넣는다.
 
 ### 카테고리 대응
 - jji: 자유 문자열 (탭 자동 생성). 원문 category 그대로.
