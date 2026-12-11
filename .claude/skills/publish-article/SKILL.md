@@ -5,7 +5,14 @@ description: 옵시디언에 쓴 아티클(md)을 JJI 사이트(jji.kr, space.jj
 
 # 아티클 게시 (jji · space · career)
 
-사이트 폴더는 모두 `~/Desktop/코딩/` 아래에 있다. ne(창작)·mo는 아티클을 올리지 않는다.
+사이트 폴더는 모두 `~/Desktop/코딩/` 아래에 있다.
+
+## 올릴 사이트 정하기
+
+- **jji는 항상 포함한다.** jji.kr은 모든 글을 모으는 곳이라, 사용자가 말하지 않아도, frontmatter `sites:`에 없어도 넣는다.
+- space·career는 사용자가 말한 곳에만 넣는다. 요청에도 없고 `sites:`에도 없으면 jji에만 넣고, 다른 사이트에도 넣을지 한 번 묻는다.
+- ne(창작)·mo에는 아티클을 올리지 않는다.
+- 시작할 때 "jji + (말한 사이트)에 올릴게요"라고 대상 사이트를 먼저 알린다.
 
 ## 0. 원문 확인
 
@@ -17,7 +24,7 @@ title: PM에게 SQL이 필요한 순간
 date: 2026-12-11
 category: Data
 tags: [SQL, 데이터, SQLD, 지표, PM]
-sites: [jji, space, career]   # 올릴 사이트
+sites: [space, career]        # jji 외에 올릴 사이트 (jji는 항상 포함)
 space_section: log            # space에서 들어갈 섹션
 color: 초록색                  # 제목 영역·썸네일 배경색 (말로 써도 됨 → hex로 정한다)
 summary: 목록에 보일 한두 문장
