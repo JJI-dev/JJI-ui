@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#007A55}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from './jsm/RoundedBoxGeometry.js'
+import { RoomEnvironment } from './jsm/RoomEnvironment.js'
+
+const W = 1600, H = 1000
+const BLUE = 0x007a55
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+renderer.setPixelRatio(1)
+renderer.setSize(W, H)
+renderer.outputColorSpace = THREE.SRGBColorSpace
+renderer.toneMapping = THREE.NeutralToneMapping
+renderer.toneMappingExposure = 1.0
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFSoftShadowMap
+document.body.appendChild(renderer.domElement)
+
+const scene = new THREE.Scene()
+scene.background = new THREE.Color(BLUE)
+const pmrem = new THREE.PMREMGenerator(renderer)
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+scene.environmentIntensity = 0.55
+
+const camera = new THREE.PerspectiveCamera(23.5, W / H, 0.1, 100)
+camera.position.set(7.2, 7.4, 10.4)
+camera.lookAt(0.1, 0.7, -0.2)
+
+// light
+const key = new THREE.DirectionalLight(0xffffff, 2.4)
+key.position.set(-4, 9, 5)
+key.castShadow = true
+key.shadow.mapSize.set(2048, 2048)
+key.shadow.camera.left = -6; key.shadow.camera.right = 6
+key.shadow.camera.top = 6; key.shadow.camera.bottom = -6
+key.shadow.radius = 8
+key.shadow.bias = -0.0004
+scene.add(key)
+scene.add(new THREE.HemisphereLight(0xe6fff4, 0x004d33, 0.9))
+
+// ground: shadow only (background stays pure #0048FF)
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: 0x00301f, opacity: 0.35 }))
+ground.rotation.x = -Math.PI / 2
+ground.receiveShadow = true
+scene.add(ground)
+
+const mat = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, clearcoat: 0.35, clearcoatRoughness: 0.4, ...o })
+const WHITE = mat(0xf5f7ff)
+const PALE = mat(0xa8e6cf)
+const NAVY = mat(0x063b2a, { roughness: 0.3 })
+const LIME = mat(0xd8ff3d, { roughness: 0.32 })
+const add = (geo, m, x, y, z, ry = 0, parent = scene) => {
+  const mesh = new THREE.Mesh(geo, m)
+  mesh.position.set(x, y, z); mesh.rotation.y = ry
+  mesh.castShadow = true; mesh.receiveShadow = true
+  parent.add(mesh); return mesh
+}
+const rbox = (w, h, d, r = 0.12, s = 6) => new RoundedBoxGeometry(w, h, d, s, r)
+
+
+// 1) 데이터베이스 — 쌓인 원통 셋 + 사이 링
+const db = new THREE.Group(); db.position.set(-1.75, 0, -0.95); scene.add(db)
+for (let i = 0; i < 3; i++) {
+  add(new THREE.CylinderGeometry(0.85, 0.85, 0.5, 64), WHITE, 0, 0.27 + i * 0.6, 0, 0, db)
+  if (i < 2) { const ring = add(new THREE.TorusGeometry(0.86, 0.045, 16, 64), LIME, 0, 0.57 + i * 0.6, 0, 0, db); ring.rotation.x = Math.PI / 2 }
+}
+add(new THREE.CylinderGeometry(0.55, 0.55, 0.04, 64), PALE, 0, 1.82, 0, 0, db) // 윗면 무늬
+
+// 2) 테이블(표) — 머리 행 + 데이터 행, 한 줄 강조
+const tbl = new THREE.Group(); tbl.position.set(0.75, 0, 0.55); tbl.rotation.y = 0.6; scene.add(tbl)
+add(rbox(2.7, 0.14, 2.1, 0.06), WHITE, 0, 0.07, 0, 0, tbl)
+add(rbox(2.4, 0.05, 0.3, 0.03), NAVY, 0, 0.16, -0.75, 0, tbl)
+for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+  const hi = r === 2
+  add(rbox(0.72, hi ? 0.07 : 0.04, 0.22, 0.03), hi ? LIME : PALE, -0.8 + c * 0.8, hi ? 0.17 : 0.155, -0.3 + r * 0.36, 0, tbl)
+}
+
+// 3) 돋보기 — 강조된 행 위에 떠 있는 링 + 손잡이
+const mag = new THREE.Group(); mag.position.set(1.15, 1.35, 1.25); scene.add(mag); mag.lookAt(camera.position); mag.rotateX(-0.55); mag.rotateZ(0.25)
+add(new THREE.TorusGeometry(0.55, 0.11, 24, 64), WHITE, 0, 0, 0, 0, mag)
+const lens = add(new THREE.CircleGeometry(0.5, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, roughness: 0.05, thickness: 0.2, transparent: true, opacity: 0.35 }), 0, 0, 0, 0, mag)
+lens.castShadow = false
+const handle = add(rbox(0.22, 0.85, 0.22, 0.1), NAVY, 0.55, -0.72, 0, 0, mag); handle.rotation.z = 0.7
+
+// 4) 데이터 조각 — 작은 큐브·구
+add(rbox(0.42, 0.42, 0.42, 0.1), LIME, 0.2, 0.21, -1.9, 0.5)
+add(new THREE.SphereGeometry(0.26, 48, 24), PALE, -0.75, 0.26, 1.6)
+add(rbox(0.32, 0.32, 0.32, 0.08), NAVY, 2.55, 0.16, -0.6, 0.3)
+
+renderer.render(scene, camera)
+window.__done = true
+</script>
+</body></html>
