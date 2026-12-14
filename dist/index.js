@@ -215,7 +215,7 @@ function PostDetail({
           className: `jji-pd-drawer-item${item.id === post.id ? " is-current" : ""}`,
           onClick: () => setDrawer(false),
           children: [
-            /* @__PURE__ */ jsx("div", { className: "jji-pd-drawer-img", children: item.thumbnail ? /* @__PURE__ */ jsx("img", { src: item.thumbnail, alt: "" }) : null }),
+            /* @__PURE__ */ jsx("div", { className: "jji-pd-drawer-img", style: item.thumbnail ? void 0 : { background: item.color || "var(--jji-pd-cover-bg, #b31b1b)" }, children: item.thumbnail ? /* @__PURE__ */ jsx("img", { src: item.thumbnail, alt: "" }) : null }),
             /* @__PURE__ */ jsxs("div", { className: "jji-pd-drawer-body", children: [
               /* @__PURE__ */ jsx("h4", { children: item.title }),
               /* @__PURE__ */ jsx("p", { children: [item.category, showDate ? formatDate2(item.date) : ""].filter(Boolean).join(" \xB7 ") })

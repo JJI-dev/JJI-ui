@@ -330,7 +330,10 @@ export function PostDetail({
               className={`jji-pd-drawer-item${item.id === post.id ? ' is-current' : ''}`}
               onClick={() => setDrawer(false)}
             >
-              <div className="jji-pd-drawer-img">{item.thumbnail ? <img src={item.thumbnail} alt="" /> : null}</div>
+              {/* 썸네일이 없으면 상세페이지 커버 배경색(color, 없으면 기본 커버색)으로 채움 */}
+              <div className="jji-pd-drawer-img" style={item.thumbnail ? undefined : { background: item.color || 'var(--jji-pd-cover-bg, #b31b1b)' }}>
+                {item.thumbnail ? <img src={item.thumbnail} alt="" /> : null}
+              </div>
               <div className="jji-pd-drawer-body">
                 <h4>{item.title}</h4>
                 <p>{[item.category, showDate ? formatDate(item.date) : ''].filter(Boolean).join(' · ')}</p>
