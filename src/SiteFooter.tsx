@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
+import { CopyEmail } from './CopyEmail'
 
 /* ──────────────────────────────────────────────────────────────
    SiteFooter — JJI 계열 사이트 공통 푸터 (jji.kr 서브 페이지 푸터 기준)
@@ -272,7 +273,7 @@ export function SiteFooter({ current, title, label, email }: SiteFooterProps) {
         <div className="jji-sf-bottom">
           <div>
             <p>{label}</p>
-            <a href={`mailto:${email}`} className="jji-sf-ul jji-sf-hover">{email}</a>
+            <CopyEmail email={email} className="jji-sf-ul jji-sf-hover" />
           </div>
           <div className="jji-sf-center" />
           <div className="jji-sf-right">

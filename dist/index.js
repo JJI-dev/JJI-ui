@@ -442,9 +442,60 @@ function RevealScope({
 }
 
 // src/SiteFooter.tsx
-import { Fragment as Fragment2, useEffect as useEffect4, useRef as useRef4, useState as useState3 } from "react";
+import { Fragment as Fragment2, useEffect as useEffect4, useRef as useRef5, useState as useState4 } from "react";
 import Link3 from "next/link";
+
+// src/CopyEmail.tsx
+import { useRef as useRef4, useState as useState3 } from "react";
 import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+function CopyEmail({ email, className, style, tip = "right" }) {
+  const [copied, setCopied] = useState3(false);
+  const timer = useRef4(0);
+  const copy = async (e) => {
+    e.preventDefault();
+    if (!await copyText(email)) return;
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 1600);
+  };
+  return /* @__PURE__ */ jsxs3(
+    "a",
+    {
+      href: `mailto:${email}`,
+      onClick: copy,
+      className: "jji-copy" + (className ? " " + className : ""),
+      style,
+      "aria-label": `${email} \uBCF5\uC0AC`,
+      children: [
+        email,
+        /* @__PURE__ */ jsx3("span", { className: `jji-copy-tip is-${tip}${copied ? " is-on" : ""}`, "aria-live": "polite", children: copied ? "Copied!" : "" })
+      ]
+    }
+  );
+}
+
+// src/SiteFooter.tsx
+import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
 var SITE_URL = {
   JJI: "https://jji.kr",
   NE: "https://ne.jji.kr",
@@ -477,25 +528,25 @@ var EXTRA_LINKS = [
   { label: "CAREER", href: "https://career.jji.kr" },
   { label: "SPACE", href: "https://space.jji.kr" }
 ];
-var Arrow = () => /* @__PURE__ */ jsx3("span", { "aria-hidden": true, className: "jji-sf-arrow", children: /* @__PURE__ */ jsx3("svg", { viewBox: "0 0 24 24", fill: "none", width: "100%", height: "100%", children: /* @__PURE__ */ jsx3("path", { d: "M7 17L17 7M17 7H7M17 7V17", stroke: "currentColor", strokeWidth: "2" }) }) });
+var Arrow = () => /* @__PURE__ */ jsx4("span", { "aria-hidden": true, className: "jji-sf-arrow", children: /* @__PURE__ */ jsx4("svg", { viewBox: "0 0 24 24", fill: "none", width: "100%", height: "100%", children: /* @__PURE__ */ jsx4("path", { d: "M7 17L17 7M17 7H7M17 7V17", stroke: "currentColor", strokeWidth: "2" }) }) });
 function SiteLink({ item, current, className }) {
   if (item.site === current) {
-    return /* @__PURE__ */ jsx3(Link3, { href: item.path, className, children: item.label });
+    return /* @__PURE__ */ jsx4(Link3, { href: item.path, className, children: item.label });
   }
-  return /* @__PURE__ */ jsx3("a", { href: SITE_URL[item.site] + item.path, target: "_blank", rel: "noopener noreferrer", className, children: item.label });
+  return /* @__PURE__ */ jsx4("a", { href: SITE_URL[item.site] + item.path, target: "_blank", rel: "noopener noreferrer", className, children: item.label });
 }
 function Group({ label, labelHref, desc, items, align, current }) {
-  return /* @__PURE__ */ jsxs3("div", { className: `jji-sf-group ${align === "right" ? "is-right" : ""}`, children: [
-    labelHref ? /* @__PURE__ */ jsxs3("a", { href: labelHref, target: "_blank", rel: "noopener noreferrer", className: "jji-sf-label", children: [
+  return /* @__PURE__ */ jsxs4("div", { className: `jji-sf-group ${align === "right" ? "is-right" : ""}`, children: [
+    labelHref ? /* @__PURE__ */ jsxs4("a", { href: labelHref, target: "_blank", rel: "noopener noreferrer", className: "jji-sf-label", children: [
       label,
-      /* @__PURE__ */ jsx3(Arrow, {})
-    ] }) : /* @__PURE__ */ jsx3("span", { className: "jji-sf-label", children: label }),
-    desc && /* @__PURE__ */ jsx3("p", { className: "jji-sf-desc", children: desc }),
-    /* @__PURE__ */ jsx3("div", { className: "jji-sf-items", children: items.map((it) => /* @__PURE__ */ jsx3(SiteLink, { item: it, current, className: "jji-sf-big" }, it.label)) })
+      /* @__PURE__ */ jsx4(Arrow, {})
+    ] }) : /* @__PURE__ */ jsx4("span", { className: "jji-sf-label", children: label }),
+    desc && /* @__PURE__ */ jsx4("p", { className: "jji-sf-desc", children: desc }),
+    /* @__PURE__ */ jsx4("div", { className: "jji-sf-items", children: items.map((it) => /* @__PURE__ */ jsx4(SiteLink, { item: it, current, className: "jji-sf-big" }, it.label)) })
   ] });
 }
 function KoreanTime() {
-  const [t, setT] = useState3("00 : 00 : 00");
+  const [t, setT] = useState4("00 : 00 : 00");
   useEffect4(() => {
     const update = () => setT(
       new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(/* @__PURE__ */ new Date()).replace(/:/g, " : ")
@@ -504,17 +555,17 @@ function KoreanTime() {
     const id = setInterval(update, 1e3);
     return () => clearInterval(id);
   }, []);
-  return /* @__PURE__ */ jsx3("span", { className: "jji-sf-time", children: t });
+  return /* @__PURE__ */ jsx4("span", { className: "jji-sf-time", children: t });
 }
 function BigTitle({ text }) {
   const chars = text.split("");
   const vw = Math.min(17, 17 * 7 / Math.max(chars.length, 1));
-  return /* @__PURE__ */ jsx3("div", { className: "jji-sf-title", "aria-label": text, style: { fontSize: `clamp(44px, min(${vw.toFixed(2)}vw, 24vh), 360px)` }, children: chars.map((ch, i) => /* @__PURE__ */ jsx3("span", { "aria-hidden": true, children: ch }, i)) });
+  return /* @__PURE__ */ jsx4("div", { className: "jji-sf-title", "aria-label": text, style: { fontSize: `clamp(44px, min(${vw.toFixed(2)}vw, 24vh), 360px)` }, children: chars.map((ch, i) => /* @__PURE__ */ jsx4("span", { "aria-hidden": true, children: ch }, i)) });
 }
-var Muted = ({ children }) => /* @__PURE__ */ jsx3("span", { className: "jji-sf-muted", children });
+var Muted = ({ children }) => /* @__PURE__ */ jsx4("span", { className: "jji-sf-muted", children });
 function useRevealHeight(ref) {
-  const [height, setHeight] = useState3(null);
-  const [broken, setBroken] = useState3(false);
+  const [height, setHeight] = useState4(null);
+  const [broken, setBroken] = useState4(false);
   useEffect4(() => {
     const el = ref.current;
     if (!el || broken) return;
@@ -542,7 +593,7 @@ function useRevealHeight(ref) {
   return broken ? null : height;
 }
 function useTopGap(ref, enabled) {
-  const [gap, setGap] = useState3(0);
+  const [gap, setGap] = useState4(0);
   useEffect4(() => {
     const el = ref.current;
     if (!el || !enabled) {
@@ -566,12 +617,12 @@ function useTopGap(ref, enabled) {
   return enabled ? gap : 0;
 }
 function SiteFooter({ current, title, label, email }) {
-  const ref = useRef4(null);
+  const ref = useRef5(null);
   const revealHeight = useRevealHeight(ref);
   const fixed = revealHeight !== null;
-  const wrapRef = useRef4(null);
+  const wrapRef = useRef5(null);
   const gap = useTopGap(wrapRef, fixed);
-  return /* @__PURE__ */ jsx3(
+  return /* @__PURE__ */ jsx4(
     "div",
     {
       ref: wrapRef,
@@ -585,47 +636,47 @@ function SiteFooter({ current, title, label, email }) {
         clipPath: `inset(${gap}px 0 0 0)`
         // 빈 공간에는 푸터가 비치지 않게
       } : void 0,
-      children: /* @__PURE__ */ jsxs3("footer", { ref, className: `jji-sf ${fixed ? "is-fixed" : ""}`, children: [
-        /* @__PURE__ */ jsxs3("div", { className: "jji-sf-nav", children: [
-          /* @__PURE__ */ jsxs3("div", { className: "jji-sf-half", children: [
-            /* @__PURE__ */ jsx3("div", { className: "jji-sf-jji", children: /* @__PURE__ */ jsx3(Group, { label: "JJI", items: JJI_LINKS, align: "left", current }) }),
-            /* @__PURE__ */ jsx3(Group, { label: "NE: Canvas Studio", labelHref: SITE_URL.NE, desc: "3D Illustration Graphics Video Design", items: NE_LINKS, align: "right", current })
+      children: /* @__PURE__ */ jsxs4("footer", { ref, className: `jji-sf ${fixed ? "is-fixed" : ""}`, children: [
+        /* @__PURE__ */ jsxs4("div", { className: "jji-sf-nav", children: [
+          /* @__PURE__ */ jsxs4("div", { className: "jji-sf-half", children: [
+            /* @__PURE__ */ jsx4("div", { className: "jji-sf-jji", children: /* @__PURE__ */ jsx4(Group, { label: "JJI", items: JJI_LINKS, align: "left", current }) }),
+            /* @__PURE__ */ jsx4(Group, { label: "NE: Canvas Studio", labelHref: SITE_URL.NE, desc: "3D Illustration Graphics Video Design", items: NE_LINKS, align: "right", current })
           ] }),
-          /* @__PURE__ */ jsxs3("div", { className: "jji-sf-half is-second", children: [
-            /* @__PURE__ */ jsx3(Group, { label: "MO: Product Studio", labelHref: SITE_URL.MO, desc: "Branding UIUX Design Development", items: MO_LINKS, align: "left", current }),
-            /* @__PURE__ */ jsx3("div", { className: "jji-sf-extra", children: EXTRA_LINKS.map((l) => /* @__PURE__ */ jsxs3("a", { href: l.href, target: "_blank", rel: "noopener noreferrer", className: "jji-sf-extra-link", children: [
+          /* @__PURE__ */ jsxs4("div", { className: "jji-sf-half is-second", children: [
+            /* @__PURE__ */ jsx4(Group, { label: "MO: Product Studio", labelHref: SITE_URL.MO, desc: "Branding UIUX Design Development", items: MO_LINKS, align: "left", current }),
+            /* @__PURE__ */ jsx4("div", { className: "jji-sf-extra", children: EXTRA_LINKS.map((l) => /* @__PURE__ */ jsxs4("a", { href: l.href, target: "_blank", rel: "noopener noreferrer", className: "jji-sf-extra-link", children: [
               l.label,
-              /* @__PURE__ */ jsx3(Arrow, {})
+              /* @__PURE__ */ jsx4(Arrow, {})
             ] }, l.label)) })
           ] })
         ] }),
-        /* @__PURE__ */ jsx3("div", { className: "jji-sf-spacer" }),
-        /* @__PURE__ */ jsx3("div", { className: "jji-sf-line-wrap", children: /* @__PURE__ */ jsx3("div", { className: "jji-sf-line" }) }),
-        /* @__PURE__ */ jsxs3("div", { className: "jji-sf-body", children: [
-          /* @__PURE__ */ jsxs3("div", { className: "jji-sf-row", children: [
-            /* @__PURE__ */ jsxs3("p", { children: [
+        /* @__PURE__ */ jsx4("div", { className: "jji-sf-spacer" }),
+        /* @__PURE__ */ jsx4("div", { className: "jji-sf-line-wrap", children: /* @__PURE__ */ jsx4("div", { className: "jji-sf-line" }) }),
+        /* @__PURE__ */ jsxs4("div", { className: "jji-sf-body", children: [
+          /* @__PURE__ */ jsxs4("div", { className: "jji-sf-row", children: [
+            /* @__PURE__ */ jsxs4("p", { children: [
               "Korea:",
-              /* @__PURE__ */ jsx3("span", { style: { marginLeft: "0.6em" }, children: /* @__PURE__ */ jsx3(KoreanTime, {}) })
+              /* @__PURE__ */ jsx4("span", { style: { marginLeft: "0.6em" }, children: /* @__PURE__ */ jsx4(KoreanTime, {}) })
             ] }),
-            /* @__PURE__ */ jsxs3("p", { children: [
+            /* @__PURE__ */ jsxs4("p", { children: [
               "Pages:",
               " ",
-              PAGES.map((p, i) => /* @__PURE__ */ jsxs3(Fragment2, { children: [
-                p === current ? /* @__PURE__ */ jsx3("a", { href: "/", "aria-current": "page", className: "jji-sf-ul", children: p }) : /* @__PURE__ */ jsx3("a", { href: SITE_URL[p], target: "_blank", rel: "noopener noreferrer", className: "jji-sf-muted jji-sf-hover", children: p }),
-                i < PAGES.length - 1 && /* @__PURE__ */ jsx3(Muted, { children: ", " })
+              PAGES.map((p, i) => /* @__PURE__ */ jsxs4(Fragment2, { children: [
+                p === current ? /* @__PURE__ */ jsx4("a", { href: "/", "aria-current": "page", className: "jji-sf-ul", children: p }) : /* @__PURE__ */ jsx4("a", { href: SITE_URL[p], target: "_blank", rel: "noopener noreferrer", className: "jji-sf-muted jji-sf-hover", children: p }),
+                i < PAGES.length - 1 && /* @__PURE__ */ jsx4(Muted, { children: ", " })
               ] }, p))
             ] })
           ] }),
-          /* @__PURE__ */ jsx3("div", { className: "jji-sf-title-wrap", children: /* @__PURE__ */ jsx3(BigTitle, { text: title }) }),
-          /* @__PURE__ */ jsxs3("div", { className: "jji-sf-bottom", children: [
-            /* @__PURE__ */ jsxs3("div", { children: [
-              /* @__PURE__ */ jsx3("p", { children: label }),
-              /* @__PURE__ */ jsx3("a", { href: `mailto:${email}`, className: "jji-sf-ul jji-sf-hover", children: email })
+          /* @__PURE__ */ jsx4("div", { className: "jji-sf-title-wrap", children: /* @__PURE__ */ jsx4(BigTitle, { text: title }) }),
+          /* @__PURE__ */ jsxs4("div", { className: "jji-sf-bottom", children: [
+            /* @__PURE__ */ jsxs4("div", { children: [
+              /* @__PURE__ */ jsx4("p", { children: label }),
+              /* @__PURE__ */ jsx4(CopyEmail, { email, className: "jji-sf-ul jji-sf-hover" })
             ] }),
-            /* @__PURE__ */ jsx3("div", { className: "jji-sf-center" }),
-            /* @__PURE__ */ jsxs3("div", { className: "jji-sf-right", children: [
-              /* @__PURE__ */ jsx3("p", { children: "(2026-Now)" }),
-              /* @__PURE__ */ jsx3("p", { children: "\xA9 2026 JJI. All Rights Reserved." })
+            /* @__PURE__ */ jsx4("div", { className: "jji-sf-center" }),
+            /* @__PURE__ */ jsxs4("div", { className: "jji-sf-right", children: [
+              /* @__PURE__ */ jsx4("p", { children: "(2026-Now)" }),
+              /* @__PURE__ */ jsx4("p", { children: "\xA9 2026 JJI. All Rights Reserved." })
             ] })
           ] })
         ] })
@@ -635,17 +686,17 @@ function SiteFooter({ current, title, label, email }) {
 }
 
 // src/TopButton.tsx
-import { useEffect as useEffect5, useState as useState4 } from "react";
-import { jsx as jsx4 } from "react/jsx-runtime";
+import { useEffect as useEffect5, useState as useState5 } from "react";
+import { jsx as jsx5 } from "react/jsx-runtime";
 function TopButton({ threshold = 300 }) {
-  const [show, setShow] = useState4(false);
+  const [show, setShow] = useState5(false);
   useEffect5(() => {
     const onScroll = () => setShow(window.scrollY > threshold);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [threshold]);
-  return /* @__PURE__ */ jsx4(
+  return /* @__PURE__ */ jsx5(
     "button",
     {
       type: "button",
@@ -658,6 +709,7 @@ function TopButton({ threshold = 300 }) {
 }
 export {
   CategoryGrid,
+  CopyEmail,
   GridTile,
   PostDetail,
   RevealScope,

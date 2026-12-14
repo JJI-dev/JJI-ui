@@ -1,5 +1,5 @@
 import * as react from 'react';
-import { ReactNode, HTMLAttributes } from 'react';
+import { ReactNode, HTMLAttributes, CSSProperties } from 'react';
 
 interface PostSummary {
     id: string | number;
@@ -414,4 +414,13 @@ declare function TopButton({ threshold }: {
     threshold?: number;
 }): react.JSX.Element;
 
-export { CategoryGrid, type CategoryGridProps, GridTile, type GridTileProps, PostDetail, type PostDetailLabels, type PostDetailProps, type PostSummary, RevealScope, type RevealScopeProps, SiteFooter, type SiteFooterProps, type SiteKey, type TileMeta, TopButton, type WorkFeed, type WorkFeedItem, formatDate };
+interface CopyEmailProps {
+    email: string;
+    className?: string;
+    style?: CSSProperties;
+    /** Copied! 위치 (기본 right) */
+    tip?: 'right' | 'left' | 'above' | 'below';
+}
+declare function CopyEmail({ email, className, style, tip }: CopyEmailProps): react.JSX.Element;
+
+export { CategoryGrid, type CategoryGridProps, CopyEmail, type CopyEmailProps, GridTile, type GridTileProps, PostDetail, type PostDetailLabels, type PostDetailProps, type PostSummary, RevealScope, type RevealScopeProps, SiteFooter, type SiteFooterProps, type SiteKey, type TileMeta, TopButton, type WorkFeed, type WorkFeedItem, formatDate };

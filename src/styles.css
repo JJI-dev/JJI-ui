@@ -504,3 +504,20 @@ img.jji-rv--image.is-in, video.jji-rv--image.is-in { scale: 1; }
 }
 .jji-top.is-show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
 .jji-top:hover { background: #000; color: #fff; }   /* 색 반전 */
+
+/* ── CopyEmail: 누르면 복사 + 옆에 Copied! ──
+   :where() → 특이도 0. 사이트가 position:absolute 등을 줬으면 그쪽이 이김(그래도 기준 상자는 됨) */
+:where(.jji-copy) { position: relative; cursor: pointer; }
+.jji-copy-tip {
+  position: absolute; white-space: nowrap; pointer-events: none;
+  font-family: 'D2Coding', monospace; font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1;
+  text-transform: none; text-decoration: none; color: currentColor;
+  opacity: 0; transition: opacity .25s, transform .3s;
+}
+.jji-copy-tip.is-on { opacity: .6; }
+.jji-copy-tip.is-right { left: 100%; bottom: .3em; margin-left: 10px; transform: translateY(4px); }
+.jji-copy-tip.is-left  { right: 100%; bottom: .3em; margin-right: 10px; transform: translateY(4px); }
+.jji-copy-tip.is-above { left: 0; bottom: 100%; margin-bottom: 6px; transform: translateY(4px); }
+.jji-copy-tip.is-below { left: 0; top: 100%; margin-top: 6px; transform: translateY(-4px); }
+.jji-copy-tip.is-on.is-right, .jji-copy-tip.is-on.is-left,
+.jji-copy-tip.is-on.is-above, .jji-copy-tip.is-on.is-below { transform: none; }
