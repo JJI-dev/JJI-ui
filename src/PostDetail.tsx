@@ -182,6 +182,63 @@ export function PostDetail({
     setToc(items)
   }, [post.id, children, showToc])
 
+  /* 본문 이미지 돋보기 — 누르면 제자리에서 커지며 원본 크기(화면보다 크면 화면에 맞춤)로.
+     다시 누르기 · ESC · 스크롤하면 원래 자리로 돌아감. 링크로 감싼 이미지는 제외 */
+  useEffect(() => {
+    const area = contentRef.current
+    if (!area) return
+    let close: (() => void) | null = null
+
+    const open = (img: HTMLImageElement) => {
+      const r = img.getBoundingClientRect()
+      const vw = window.innerWidth, vh = window.innerHeight, pad = vw < 768 ? 16 : 48
+      const nw = img.naturalWidth || r.width, nh = img.naturalHeight || r.height
+      const s = Math.max(1, Math.min(nw / r.width, (vw - pad * 2) / r.width, (vh - pad * 2) / r.height))
+      const dx = vw / 2 - (r.left + r.width / 2), dy = vh / 2 - (r.top + r.height / 2)
+
+      const overlay = document.createElement('div')
+      overlay.className = 'jji-zoom-overlay'
+      const clone = img.cloneNode() as HTMLImageElement
+      clone.removeAttribute('class'); clone.removeAttribute('style'); clone.removeAttribute('loading')
+      clone.className = 'jji-zoom-img'
+      clone.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;`
+      overlay.appendChild(clone)
+      document.body.appendChild(overlay)
+      img.style.visibility = 'hidden'
+      void overlay.offsetWidth // 시작 상태를 그린 뒤 애니메이션
+      overlay.classList.add('is-open')
+      clone.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`
+
+      let done = false
+      close = () => {
+        if (done) return
+        done = true; close = null
+        overlay.classList.remove('is-open')
+        clone.style.transform = ''
+        window.removeEventListener('scroll', onScroll)
+        window.removeEventListener('keydown', onKey)
+        const end = () => { img.style.visibility = ''; overlay.remove() }
+        clone.addEventListener('transitionend', end, { once: true })
+        window.setTimeout(end, 450)
+      }
+      const y0 = window.scrollY
+      const onScroll = () => { if (Math.abs(window.scrollY - y0) > 40) close?.() }
+      const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close?.() }
+      overlay.addEventListener('click', () => close?.())
+      window.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('keydown', onKey)
+    }
+
+    const onClick = (e: MouseEvent) => {
+      const img = (e.target as HTMLElement).closest('img')
+      if (!img || img.closest('a') || !area.contains(img)) return
+      e.preventDefault()
+      open(img as HTMLImageElement)
+    }
+    area.addEventListener('click', onClick)
+    return () => { area.removeEventListener('click', onClick); close?.() }
+  }, [post.id, children])
+
   /* 서랍: ESC로 닫기 */
   useEffect(() => {
     if (!drawer) return

@@ -87,6 +87,12 @@
 .jji-pd-content ul { list-style: disc; }
 .jji-pd-content li { margin-bottom: 8px; }
 .jji-pd-content img { max-width: 100%; height: auto; border-radius: var(--_radius); margin: 24px 0; display: block; }
+.jji-pd-content img { cursor: zoom-in; }
+.jji-pd-content a img { cursor: pointer; }
+/* 이미지 돋보기 (브런치처럼 제자리에서 커짐) */
+.jji-zoom-overlay { position: fixed; inset: 0; z-index: 10000; cursor: zoom-out; background: rgba(255, 255, 255, 0); transition: background-color .35s ease; }
+.jji-zoom-overlay.is-open { background: rgba(255, 255, 255, .96); }
+.jji-zoom-img { position: fixed; margin: 0; max-width: none; border-radius: 0; transform-origin: center center; transition: transform .35s cubic-bezier(.2, 0, .2, 1); }
 .jji-pd-content blockquote { border-left: 2px solid var(--_black); padding-left: 16px; color: var(--_g600); margin: 0 0 24px; }
 .jji-pd-content a { text-decoration: underline; text-underline-offset: 3px; }
 .jji-pd-content li > ul, .jji-pd-content li > ol { margin: 8px 0 0 20px; }
