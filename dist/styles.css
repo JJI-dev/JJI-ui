@@ -89,6 +89,12 @@
 .jji-pd-content img { max-width: 100%; height: auto; border-radius: var(--_radius); margin: 24px 0; display: block; }
 .jji-pd-content blockquote { border-left: 2px solid var(--_black); padding-left: 16px; color: var(--_g600); margin: 0 0 24px; }
 .jji-pd-content a { text-decoration: underline; text-underline-offset: 3px; }
+.jji-pd-content li > ul, .jji-pd-content li > ol { margin: 8px 0 0 20px; }
+/* 표 (MDX GFM) — 좁은 화면에서는 표만 가로 스크롤 */
+.jji-pd-content table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 0 0 32px; font-size: 14px; line-height: 1.6; letter-spacing: -0.03em; }
+.jji-pd-content th, .jji-pd-content td { padding: 12px 16px 12px 0; text-align: left; vertical-align: top; word-break: keep-all; min-width: 110px; border-bottom: 1px solid var(--_g100); }
+.jji-pd-content th { font-weight: 600; color: var(--_black); border-bottom-color: var(--_black); white-space: nowrap; }
+.jji-pd-content td strong { font-weight: 600; color: var(--_black); }
 
 .jji-pd-tags { padding: 0 0 40px; display: flex; flex-wrap: wrap; gap: 8px; }
 .jji-pd-tag { padding: 5px 14px; border-radius: 100px; border: 1px solid var(--_g200); font-size: 12px; color: var(--_g600); }
